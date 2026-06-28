@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Star, Utensils, Users, Award } from "lucide-react";
+
 export function Hero() {
   const title = "Every Meal Tells A Story.";
   const words = title.split(" ");
@@ -9,120 +10,167 @@ export function Hero() {
     hidden: { opacity: 0 },
     visible: (i = 1) => ({
       opacity: 1,
-      transition: { staggerChildren: 0.15, delayChildren: 0.3 * i },
+      transition: { staggerChildren: 0.14, delayChildren: 0.2 * i },
     }),
   };
 
   const child = {
-    visible: { opacity: 1, y: 0, transition: { type: "spring", damping: 12, stiffness: 100 } },
+    visible: { opacity: 1, y: 0, transition: { type: "spring", damping: 14, stiffness: 120 } },
     hidden: { opacity: 0, y: 40 },
   };
 
-  // Particles
   const particles = Array.from({ length: 25 });
 
   return (
-    <section id="home" className="relative h-screen w-full overflow-hidden flex items-center justify-center pt-20">
-      {/* Background gradient — evokes warm restaurant interior */}
-      <div className="absolute inset-0 z-0 bg-gradient-to-br from-[#2D1A10] via-[#4B352A] to-[#3A2218]" />
-      <div className="absolute inset-0 z-0 bg-[radial-gradient(ellipse_70%_60%_at_30%_40%,_#C89B5A22_0%,_transparent_60%)]" />
-      <div className="absolute inset-0 z-0 bg-[radial-gradient(ellipse_50%_50%_at_80%_60%,_#3F6B4515_0%,_transparent_60%)]" />
-      <div className="absolute inset-0 z-0 bg-gradient-to-b from-transparent via-transparent to-[#FAF8F5]" />
+    <section id="home" className="relative h-screen w-full overflow-hidden flex items-center justify-center">
+      {/* Slow-zoom background */}
+      <motion.div
+        className="absolute inset-0 z-0"
+        initial={{ scale: 1 }}
+        animate={{ scale: 1.08 }}
+        transition={{ duration: 18, ease: "linear", repeat: Infinity, repeatType: "reverse" }}
+        style={{
+          background: "radial-gradient(ellipse 80% 60% at 35% 40%, #5C3A22 0%, #2D1A10 50%, #1A0E08 100%)",
+        }}
+      />
+
+      {/* Warm light rays */}
+      <div className="absolute inset-0 z-0 pointer-events-none">
+        <div className="absolute top-0 left-1/4 w-96 h-screen bg-gradient-to-b from-[#C89B5A]/20 via-[#C89B5A]/5 to-transparent blur-3xl transform -rotate-12 origin-top" />
+        <div className="absolute top-0 left-1/2 w-64 h-screen bg-gradient-to-b from-[#C89B5A]/10 via-transparent to-transparent blur-2xl transform rotate-6 origin-top" />
+      </div>
+
+      {/* Rich dark overlay for navbar legibility — extra dark at top */}
+      <div className="absolute inset-0 z-[1] bg-gradient-to-b from-[#0D0603]/90 via-[#1A0E08]/50 to-[#FAF8F5]" />
 
       {/* Particles */}
       <div className="absolute inset-0 z-10 overflow-hidden pointer-events-none">
         {particles.map((_, i) => (
           <motion.div
             key={i}
-            className="absolute w-1.5 h-1.5 rounded-full bg-[#C89B5A] opacity-60 blur-[1px]"
-            initial={{
-              x: Math.random() * window.innerWidth,
-              y: Math.random() * window.innerHeight,
+            className="absolute w-1 h-1 rounded-full bg-[#C89B5A]"
+            style={{
+              left: `${5 + Math.random() * 90}%`,
+              top: `${10 + Math.random() * 80}%`,
             }}
             animate={{
-              y: [null, Math.random() * -200 - 100],
-              opacity: [0, 0.8, 0],
+              y: [0, -(80 + Math.random() * 120)],
+              opacity: [0, 0.7, 0],
+              scale: [0.5, 1.2, 0.5],
             }}
             transition={{
-              duration: Math.random() * 5 + 5,
+              duration: 4 + Math.random() * 4,
               repeat: Infinity,
-              ease: "linear",
-              delay: Math.random() * 5,
+              ease: "easeOut",
+              delay: Math.random() * 6,
             }}
           />
         ))}
       </div>
 
-      <div className="container relative z-20 mx-auto px-4 text-center md:text-left flex flex-col md:flex-row items-center justify-between h-full py-12">
-        <div className="max-w-3xl flex flex-col items-center md:items-start mt-12 md:mt-0">
+      <div className="container relative z-20 mx-auto px-6 md:px-10 flex flex-col md:flex-row items-center justify-between h-full pt-24 pb-12">
+        <div className="max-w-3xl flex flex-col items-center md:items-start">
+          {/* Eyebrow */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1, duration: 0.7 }}
+            className="flex items-center gap-3 mb-6"
+          >
+            <span className="h-px w-8 bg-[#C89B5A]" />
+            <span className="text-[#C89B5A] uppercase tracking-[0.25em] text-xs font-semibold">
+              Chidambaram's Finest Vegetarian
+            </span>
+            <span className="h-px w-8 bg-[#C89B5A]" />
+          </motion.div>
+
+          {/* Headline word-by-word */}
           <motion.div
             variants={container}
             initial="hidden"
             animate="visible"
-            className="flex flex-wrap justify-center md:justify-start overflow-hidden mb-6"
+            className="flex flex-wrap justify-center md:justify-start mb-5"
           >
             {words.map((word, index) => (
               <motion.span
                 variants={child}
                 key={index}
-                className="text-5xl md:text-7xl lg:text-8xl font-serif font-bold text-[#FAF8F5] mr-4 mb-2 drop-shadow-lg"
+                className="text-5xl md:text-7xl lg:text-[5.5rem] font-serif font-bold text-white mr-4 mb-2 drop-shadow-2xl leading-tight"
               >
                 {word}
               </motion.span>
             ))}
           </motion.div>
-          
+
+          {/* Tamil tagline */}
           <motion.p
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.2, duration: 0.8 }}
-            className="text-xl md:text-2xl text-[#EADBC8] mb-10 max-w-2xl font-light leading-relaxed drop-shadow-md"
+            transition={{ delay: 1.1, duration: 0.8 }}
+            className="font-serif italic text-xl md:text-2xl text-[#EADBC8]/90 mb-3 drop-shadow-lg"
           >
-            Experience authentic South Indian vegetarian cuisine in an atmosphere of heritage, warmth, and unhurried elegance.
+            "நம்பி வாங்க... திருப்தியா சாப்பிட்டு போங்க."
+          </motion.p>
+
+          <motion.p
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 1.3, duration: 0.8 }}
+            className="text-base md:text-lg text-[#EADBC8]/70 mb-10 max-w-xl font-light leading-relaxed"
+          >
+            Authentic vegetarian cuisine crafted with tradition, love, and premium ingredients.
+            A dining experience your family will remember for years.
           </motion.p>
 
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1.5, duration: 0.8 }}
             className="flex flex-wrap items-center justify-center md:justify-start gap-4"
           >
-            <Button size="lg" className="bg-[#C89B5A] text-[#FAF8F5] hover:bg-[#C89B5A]/90 text-lg px-8 py-6 rounded-full font-medium">
-              Explore Menu
-            </Button>
-            <Button size="lg" variant="outline" className="border-[#EADBC8] text-[#FAF8F5] hover:bg-[#FAF8F5] hover:text-[#4B352A] text-lg px-8 py-6 rounded-full font-medium backdrop-blur-sm bg-black/20">
-              Reserve a Table
-            </Button>
-            <Button size="lg" variant="ghost" className="text-[#EADBC8] hover:text-[#C89B5A] hover:bg-transparent text-lg px-6 py-6 font-medium underline-offset-4 hover:underline">
-              Our Story
-            </Button>
+            <a href="/menu">
+              <Button size="lg" className="bg-[#C89B5A] text-[#1A0E08] hover:bg-[#C89B5A]/90 text-base px-8 py-6 rounded-full font-semibold shadow-lg shadow-[#C89B5A]/30">
+                Explore Menu
+              </Button>
+            </a>
+            <a href="#contact">
+              <Button size="lg" variant="outline" className="border-white/40 text-white hover:bg-white/15 hover:border-white/60 text-base px-8 py-6 rounded-full font-medium backdrop-blur-sm bg-white/8">
+                Reserve a Table
+              </Button>
+            </a>
+            <a href="#about">
+              <Button size="lg" variant="ghost" className="text-[#EADBC8]/80 hover:text-[#C89B5A] hover:bg-transparent text-base px-4 py-6 font-medium underline-offset-4 hover:underline">
+                Our Story
+              </Button>
+            </a>
           </motion.div>
         </div>
 
         {/* Floating Glass Cards */}
-        <div className="hidden lg:grid grid-cols-2 gap-4 absolute right-8 top-1/2 -translate-y-1/2">
+        <div className="hidden lg:grid grid-cols-2 gap-4 mt-8 lg:mt-0">
           {[
-            { icon: Star, text: "4.8 Google Rating", delay: 1.8 },
-            { icon: Utensils, text: "Premium Vegetarian", delay: 2.0 },
-            { icon: Users, text: "Family Dining Since 1985", delay: 2.2 },
-            { icon: Award, text: "100+ Signature Dishes", delay: 2.4 }
+            { icon: Star, text: "4.8 Google Rating", sub: "1,200+ reviews", delay: 1.7 },
+            { icon: Utensils, text: "Premium Vegetarian", sub: "100% pure", delay: 1.9 },
+            { icon: Users, text: "Family Dining", sub: "Since 1985", delay: 2.1 },
+            { icon: Award, text: "100+ Dishes", sub: "Signature recipes", delay: 2.3 },
           ].map((item, i) => (
             <motion.div
               key={i}
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: item.delay, duration: 0.8 }}
-              className="bg-[#FAF8F5]/10 backdrop-blur-md border border-[#FAF8F5]/20 p-6 rounded-2xl flex flex-col items-center justify-center text-center w-40 h-40 shadow-xl"
+              transition={{ delay: item.delay, duration: 0.7 }}
+              className="bg-white/10 backdrop-blur-md border border-white/20 p-5 rounded-2xl flex flex-col items-center justify-center text-center w-38 h-38 shadow-xl hover:bg-white/15 transition-colors"
             >
-              <item.icon className="text-[#C89B5A] w-8 h-8 mb-3" />
-              <span className="text-[#FAF8F5] font-medium text-sm drop-shadow-sm">{item.text}</span>
+              <item.icon className="text-[#C89B5A] w-7 h-7 mb-2" />
+              <span className="text-white font-semibold text-sm mb-0.5">{item.text}</span>
+              <span className="text-[#EADBC8]/60 text-xs">{item.sub}</span>
             </motion.div>
           ))}
         </div>
       </div>
-      
-      {/* Bottom Gradient Fade */}
-      <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#FAF8F5] to-transparent z-20 pointer-events-none" />
+
+      {/* Bottom fade to cream */}
+      <div className="absolute bottom-0 left-0 right-0 h-36 bg-gradient-to-t from-[#FAF8F5] to-transparent z-20 pointer-events-none" />
     </section>
   );
 }
