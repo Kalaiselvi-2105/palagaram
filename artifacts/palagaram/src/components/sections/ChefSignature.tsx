@@ -1,89 +1,17 @@
 import { motion } from "framer-motion";
-import { Badge } from "@/components/ui/badge";
-import { Flame } from "lucide-react";
-
-const dishes = [
-  {
-    name: "Paneer Butter Masala",
-    desc: "Silky tomato-butter gravy with fresh cottage cheese, slow-simmered to perfection.",
-    price: 180,
-    spice: 2,
-    badge: "Best Seller",
-    badgeColor: "bg-[#C89B5A] text-white",
-    gradient: "from-[#E8742A]/30 to-[#C89B5A]/20",
-  },
-  {
-    name: "Veg Dum Biryani",
-    desc: "Fragrant basmati layered with seasonal vegetables and aromatic whole spices.",
-    price: 200,
-    spice: 2,
-    badge: "Chef's Pick",
-    badgeColor: "bg-[#4B352A] text-white",
-    gradient: "from-[#8B6914]/30 to-[#5C4A0E]/20",
-  },
-  {
-    name: "Gobi 65",
-    desc: "Deep-fried cauliflower in a fiery, tangy coating — crispy with every bite.",
-    price: 130,
-    spice: 3,
-    badge: "Must Try",
-    badgeColor: "bg-[#C84A4A] text-white",
-    gradient: "from-[#9B7A1A]/30 to-[#6A5010]/20",
-  },
-  {
-    name: "Paneer Tikka",
-    desc: "Smoky, charred cottage cheese marinated in yogurt and bold spices off the tandoor.",
-    price: 190,
-    spice: 2,
-    badge: "Popular",
-    badgeColor: "bg-[#3F6B45] text-white",
-    gradient: "from-[#C84A3A]/30 to-[#8B2A1A]/20",
-  },
-  {
-    name: "Butter Naan",
-    desc: "Pillowy soft, kissed with butter, straight from the tandoor oven.",
-    price: 50,
-    spice: 0,
-    badge: "",
-    badgeColor: "",
-    gradient: "from-[#D4A050]/30 to-[#9B7A30]/20",
-  },
-  {
-    name: "Dal Tadka",
-    desc: "Yellow lentils tempered with cumin, garlic, and a finishing drizzle of ghee.",
-    price: 120,
-    spice: 1,
-    badge: "Classic",
-    badgeColor: "bg-[#8B6914] text-white",
-    gradient: "from-[#C4A030]/30 to-[#8B7020]/20",
-  },
-  {
-    name: "Mini Meals",
-    desc: "Complete South Indian thali — rice, sambar, rasam, kootu, and dessert.",
-    price: 150,
-    spice: 1,
-    badge: "Lunch Special",
-    badgeColor: "bg-[#4A6B4A] text-white",
-    gradient: "from-[#5B8B3A]/30 to-[#3A6A1A]/20",
-  },
-  {
-    name: "Fresh Lime Soda",
-    desc: "Hand-pressed lime with sparkling water, salt, and a hint of jeera — instantly refreshing.",
-    price: 60,
-    spice: 0,
-    badge: "Refreshing",
-    badgeColor: "bg-[#1A7B7B] text-white",
-    gradient: "from-[#1A8B8B]/30 to-[#0E5B5B]/20",
-  },
-];
+import { Flame, Star } from "lucide-react";
+import { FEATURED_DISHES } from "@/data/menu";
+import { useState } from "react";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 
 function SpiceMeter({ level }: { level: number }) {
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex items-center gap-0.5">
       {Array.from({ length: 3 }).map((_, i) => (
         <Flame
           key={i}
-          className={`w-3.5 h-3.5 ${i < level ? "text-[#E0724A]" : "text-[#4B352A]/20"}`}
+          className={`w-3.5 h-3.5 ${i < level ? "text-[#E0724A]" : "text-[#FAF8F5]/20"}`}
           fill={i < level ? "#E0724A" : "none"}
         />
       ))}
@@ -92,10 +20,11 @@ function SpiceMeter({ level }: { level: number }) {
 }
 
 export function ChefSignature() {
+  const [selected, setSelected] = useState<typeof FEATURED_DISHES[0] | null>(null);
+
   return (
     <section id="specials" className="py-28 bg-[#4B352A] relative overflow-hidden">
-      {/* Background pattern */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_100%_60%_at_50%_80%,_#C89B5A10_0%,_transparent_70%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_100%,_#C89B5A0D_0%,_transparent_70%)]" />
       <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#C89B5A]/40 to-transparent" />
 
       <div className="container mx-auto px-6 md:px-10 relative z-10">
@@ -110,14 +39,14 @@ export function ChefSignature() {
             >
               <span className="h-px w-8 bg-[#C89B5A]" />
               <span className="text-[#C89B5A] uppercase tracking-[0.25em] text-xs font-semibold">
-                Chef's Signature
+                Chef's Signature & Best Sellers
               </span>
             </motion.div>
             <motion.h2
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: 0.1 }}
+              transition={{ delay: 0.08 }}
               className="text-4xl md:text-5xl font-serif font-bold text-[#FAF8F5]"
             >
               Dishes We're Known For
@@ -136,49 +65,102 @@ export function ChefSignature() {
 
         {/* Dishes grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {dishes.map((dish, i) => (
+          {FEATURED_DISHES.map((dish, i) => (
             <motion.div
-              key={i}
+              key={dish.id}
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.07, duration: 0.5 }}
-              whileHover={{ y: -5 }}
-              className="group relative rounded-2xl overflow-hidden cursor-pointer"
+              whileHover={{ y: -6 }}
+              onClick={() => setSelected(dish)}
+              className="group relative rounded-2xl overflow-hidden cursor-pointer bg-[#FAF8F5]/6 border border-[#FAF8F5]/10 hover:border-[#C89B5A]/50 transition-all duration-400 shadow-md hover:shadow-xl"
             >
-              {/* Card background */}
-              <div className={`absolute inset-0 bg-gradient-to-br ${dish.gradient} opacity-100`} />
-              <div className="absolute inset-0 bg-[#FAF8F5]/8 backdrop-blur-sm border border-[#FAF8F5]/10 rounded-2xl group-hover:border-[#C89B5A]/40 transition-colors" />
-
-              <div className="relative p-6 flex flex-col h-full min-h-[200px]">
-                {/* Badge */}
-                {dish.badge && (
-                  <span className={`self-start text-xs font-semibold px-2.5 py-1 rounded-full mb-4 ${dish.badgeColor}`}>
-                    {dish.badge}
-                  </span>
-                )}
-                {!dish.badge && <div className="mb-8" />}
-
-                <div className="flex-1">
-                  <h3 className="text-lg font-serif font-bold text-[#FAF8F5] mb-2 leading-snug">
-                    {dish.name}
-                  </h3>
-                  <p className="text-[#EADBC8]/65 text-xs leading-relaxed line-clamp-3">
-                    {dish.desc}
-                  </p>
+              {/* Food image */}
+              <div className="h-44 overflow-hidden relative">
+                <img
+                  src={dish.imageUrl}
+                  alt={dish.name}
+                  className="w-full h-full object-cover transition-transform duration-600 group-hover:scale-108"
+                  loading="lazy"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+                {/* Badges */}
+                <div className="absolute top-3 left-3 flex gap-1.5">
+                  {dish.isBestSeller && (
+                    <span className="bg-[#C89B5A] text-white text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
+                      <Star className="w-2.5 h-2.5 fill-white" /> Best Seller
+                    </span>
+                  )}
+                  {dish.isChefPick && (
+                    <span className="bg-[#4B352A] border border-[#C89B5A]/40 text-[#C89B5A] text-[10px] font-bold px-2.5 py-1 rounded-full">
+                      Chef's Pick
+                    </span>
+                  )}
                 </div>
+                {/* Veg badge */}
+                <div className="absolute top-3 right-3 w-5 h-5 border-2 border-green-500 rounded bg-white flex items-center justify-center">
+                  <div className="w-2 h-2 rounded-full bg-green-500" />
+                </div>
+              </div>
 
-                <div className="flex items-center justify-between mt-5 pt-4 border-t border-[#FAF8F5]/10">
-                  <span className="text-[#C89B5A] font-bold text-lg">₹{dish.price}</span>
-                  <div className="flex items-center gap-2">
-                    <SpiceMeter level={dish.spice} />
-                  </div>
+              <div className="p-5">
+                <h3 className="font-serif font-bold text-[#FAF8F5] text-lg mb-1.5 leading-snug">{dish.name}</h3>
+                <p className="text-[#EADBC8]/60 text-xs leading-relaxed mb-4 line-clamp-2">{dish.desc}</p>
+                <div className="flex items-center justify-between">
+                  <span className="text-[#C89B5A] font-bold text-xl">₹{dish.price}</span>
+                  <SpiceMeter level={dish.spice} />
                 </div>
               </div>
             </motion.div>
           ))}
         </div>
       </div>
+
+      {/* Dish detail dialog */}
+      <Dialog open={!!selected} onOpenChange={() => setSelected(null)}>
+        <DialogContent className="max-w-2xl bg-[#FAF8F5] border-[#EADBC8] p-0 overflow-hidden">
+          <DialogTitle className="sr-only">Dish Details</DialogTitle>
+          <DialogDescription className="sr-only">Detailed dish information</DialogDescription>
+          {selected && (
+            <div className="flex flex-col md:flex-row">
+              <div className="md:w-5/12 h-56 md:h-auto relative flex-shrink-0">
+                <img src={selected.imageUrl} alt={selected.name} className="w-full h-full object-cover" />
+                <div className="absolute top-3 right-3 w-6 h-6 border-2 border-green-500 rounded bg-white flex items-center justify-center">
+                  <div className="w-2.5 h-2.5 rounded-full bg-green-500" />
+                </div>
+              </div>
+              <div className="md:w-7/12 p-8 flex flex-col justify-center">
+                {(selected.isBestSeller || selected.isChefPick) && (
+                  <div className="flex gap-2 mb-3">
+                    {selected.isBestSeller && <span className="text-xs bg-[#C89B5A] text-white font-bold px-3 py-1 rounded-full">Best Seller</span>}
+                    {selected.isChefPick && <span className="text-xs bg-[#4B352A] text-[#C89B5A] font-bold px-3 py-1 rounded-full border border-[#C89B5A]/30">Chef's Pick</span>}
+                  </div>
+                )}
+                <h3 className="text-3xl font-serif font-bold text-[#4B352A] mb-2">{selected.name}</h3>
+                <span className="text-[#C89B5A] font-bold text-2xl mb-4">₹{selected.price}</span>
+                <p className="text-[#4B352A]/75 text-sm leading-relaxed mb-5">{selected.desc}</p>
+                <div className="flex items-center gap-6 mb-6 py-4 border-t border-b border-[#EADBC8]">
+                  <div>
+                    <p className="text-[#4B352A]/40 text-[10px] uppercase tracking-widest mb-1">Spice</p>
+                    <SpiceMeter level={selected.spice} />
+                  </div>
+                  <div>
+                    <p className="text-[#4B352A]/40 text-[10px] uppercase tracking-widest mb-1">Prep Time</p>
+                    <p className="text-[#4B352A] text-sm font-medium">{selected.prepTime}</p>
+                  </div>
+                </div>
+                <Button
+                  className="w-full bg-[#C89B5A] hover:bg-[#B88A4A] text-white rounded-full py-6 font-semibold"
+                  onClick={() => setSelected(null)}
+                >
+                  Add to Order
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }
