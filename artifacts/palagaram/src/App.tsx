@@ -6,6 +6,7 @@ import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
 import MenuPage from "@/pages/Menu";
 import MenuCategoryPage from "@/pages/MenuCategory";
+import GalleryPage from "@/pages/Gallery";
 
 const queryClient = new QueryClient();
 
@@ -15,6 +16,7 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/menu" component={MenuPage} />
       <Route path="/menu/:slug" component={MenuCategoryPage} />
+      <Route path="/gallery" component={GalleryPage} />
       <Route component={NotFound} />
     </Switch>
   );
