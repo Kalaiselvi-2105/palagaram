@@ -1,11 +1,12 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { Link, useParams } from "wouter";
 import { useState, useMemo } from "react";
-import { ArrowLeft, Flame, Leaf, Search, Star, Clock, X } from "lucide-react";
+import { ArrowLeft, Flame, Leaf, Search, Star, Clock, X, ShoppingBag, Check } from "lucide-react";
 import { Navbar } from "@/components/sections/Navbar";
 import { Footer } from "@/components/sections/Footer";
 import { Button } from "@/components/ui/button";
 import { getCategoryBySlug, MENU, type Dish } from "@/data/menu";
+import { useCart } from "@/context/CartContext";
 
 function SpiceMeter({ level }: { level: number }) {
   return (
@@ -26,12 +27,24 @@ function VegBadge() {
 }
 
 // ─── Dish Detail Drawer ──────────────────────────────────────────────────────
-function DishDrawer({ dish, categoryName, bannerImage, onClose }: {
+function DishDrawer({ dish, categoryName, onClose }: {
   dish: Dish;
   categoryName: string;
   bannerImage: string;
   onClose: () => void;
 }) {
+  const { addItem } = useCart();
+  const [added, setAdded] = useState(false);
+
+  const handleAdd = () => {
+    addItem(dish, categoryName);
+    setAdded(true);
+    setTimeout(() => {
+      setAdded(false);
+      onClose();
+    }, 900);
+  };
+
   return (
     <AnimatePresence>
       <motion.div
@@ -39,6 +52,7 @@ function DishDrawer({ dish, categoryName, bannerImage, onClose }: {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
+        transition={{ duration: 0.18 }}
         className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm"
         onClick={onClose}
       />
@@ -47,19 +61,21 @@ function DishDrawer({ dish, categoryName, bannerImage, onClose }: {
         initial={{ x: "100%" }}
         animate={{ x: 0 }}
         exit={{ x: "100%" }}
-        transition={{ type: "spring", damping: 28, stiffness: 300 }}
+        transition={{ type: "spring", damping: 30, stiffness: 350 }}
         className="fixed top-0 right-0 bottom-0 z-[101] w-full max-w-md bg-[#FAF8F5] shadow-2xl flex flex-col overflow-y-auto"
       >
         {/* Hero image */}
         <div className="relative h-64 flex-shrink-0">
           <img src={dish.imageUrl} alt={dish.name} className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+          {/* Elegant close — simple inline arrow */}
           <button
             onClick={onClose}
-            className="absolute top-4 right-4 w-9 h-9 bg-black/50 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-black/70 transition-colors"
+            className="absolute top-4 left-4 flex items-center gap-1.5 text-white/80 hover:text-white text-sm font-medium transition-colors"
             data-testid="button-drawer-close"
           >
-            <X className="w-4 h-4" />
+            <ArrowLeft className="w-4 h-4" />
+            <span className="text-xs">Back</span>
           </button>
           {/* Badges */}
           <div className="absolute bottom-4 left-4 flex gap-2">
@@ -74,6 +90,12 @@ function DishDrawer({ dish, categoryName, bannerImage, onClose }: {
               </span>
             )}
           </div>
+          <button
+            onClick={onClose}
+            className="absolute top-4 right-4 text-white/70 hover:text-white transition-colors"
+          >
+            <X className="w-5 h-5" />
+          </button>
         </div>
 
         {/* Content */}
@@ -125,12 +147,15 @@ function DishDrawer({ dish, categoryName, bannerImage, onClose }: {
 
           {/* CTAs */}
           <div className="flex gap-3 mt-auto">
-            <Button className="flex-1 bg-[#C89B5A] hover:bg-[#B88A4A] text-white rounded-full py-6 font-semibold text-base shadow-md">
-              Add to Order
+            <Button
+              onClick={handleAdd}
+              className={`flex-1 rounded-full py-6 font-semibold text-base shadow-md flex items-center justify-center gap-2 transition-all ${added ? "bg-green-600 hover:bg-green-700" : "bg-[#C89B5A] hover:bg-[#B88A4A]"} text-white`}
+            >
+              {added ? <><Check className="w-4 h-4" /> Added!</> : <><ShoppingBag className="w-4 h-4" /> Add to Order</>}
             </Button>
-            <Link href="#contact">
+            <Link href="/reservation">
               <Button variant="outline" className="border-[#4B352A] text-[#4B352A] hover:bg-[#4B352A] hover:text-white rounded-full py-6 px-5" onClick={onClose}>
-                Reserve Table
+                Reserve
               </Button>
             </Link>
           </div>
@@ -145,6 +170,7 @@ export default function MenuCategoryPage() {
   const { slug } = useParams<{ slug: string }>();
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<Dish | null>(null);
+  const { addItem, openCart } = useCart();
 
   const category = getCategoryBySlug(slug ?? "");
   const otherCategories = MENU.filter(c => c.slug !== slug).slice(0, 6);
@@ -188,9 +214,10 @@ export default function MenuCategoryPage() {
             <span>/</span>
             <span className="text-[#C89B5A]">{category.name}</span>
           </div>
+          {/* Elegant back arrow */}
           <Link href="/menu">
-            <button className="flex items-center gap-2 text-white/70 hover:text-white text-sm mb-6 transition-colors">
-              <ArrowLeft className="w-4 h-4" />
+            <button className="flex items-center gap-1.5 text-white/70 hover:text-white text-sm mb-6 transition-colors group">
+              <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-0.5" />
               Back to Menu
             </button>
           </Link>
@@ -249,16 +276,18 @@ export default function MenuCategoryPage() {
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.04, duration: 0.45 }}
                   whileHover={{ y: -4 }}
-                  onClick={() => setSelected(dish)}
-                  className="group bg-white border border-[#EADBC8] rounded-2xl overflow-hidden cursor-pointer hover:shadow-lg hover:border-[#C89B5A]/40 transition-all duration-300"
+                  className="group bg-white border border-[#EADBC8] rounded-2xl overflow-hidden hover:shadow-lg hover:border-[#C89B5A]/40 transition-all duration-300"
                   data-testid={`card-dish-${dish.id}`}
                 >
                   {/* Image */}
-                  <div className="h-44 overflow-hidden relative">
+                  <div
+                    className="h-44 overflow-hidden relative cursor-pointer"
+                    onClick={() => setSelected(dish)}
+                  >
                     <img
                       src={dish.imageUrl}
                       alt={dish.name}
-                      className="w-full h-full object-cover transition-transform duration-600 group-hover:scale-108"
+                      className="w-full h-full object-cover transition-transform duration-600 group-hover:scale-105"
                       loading="lazy"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
@@ -294,17 +323,26 @@ export default function MenuCategoryPage() {
                   </div>
 
                   <div className="p-4">
-                    <div className="flex justify-between items-start mb-1.5">
+                    <div
+                      className="flex justify-between items-start mb-1.5 cursor-pointer"
+                      onClick={() => setSelected(dish)}
+                    >
                       <h3 className="font-serif font-bold text-[#4B352A] text-base leading-snug pr-2">{dish.name}</h3>
                       <span className="text-[#C89B5A] font-bold text-base flex-shrink-0">₹{dish.price}</span>
                     </div>
                     <p className="text-[#4B352A]/60 text-xs leading-relaxed mb-3 line-clamp-2">{dish.desc}</p>
                     <div className="flex items-center justify-between">
                       <SpiceMeter level={dish.spice} />
-                      <div className="flex items-center gap-1 text-[#4B352A]/40 text-[11px]">
-                        <Clock className="w-3 h-3" />
-                        {dish.prepTime}
-                      </div>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          addItem(dish, category.name);
+                          openCart();
+                        }}
+                        className="flex items-center gap-1.5 bg-[#C89B5A] hover:bg-[#B88A4A] text-white text-xs font-semibold px-3 py-1.5 rounded-full transition-colors"
+                      >
+                        <ShoppingBag className="w-3 h-3" /> Add
+                      </button>
                     </div>
                   </div>
                 </motion.div>
